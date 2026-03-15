@@ -1,1 +1,60 @@
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
 
+# 1. Memuat Dataset Iris [14]
+iris = load_iris()
+X = iris.data
+y = iris.target
+class_names = iris.target_names
+
+# 2. Metode Validasi Holdout (80% Latih, 20% Uji) [4]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 3. Standarisasi Fitur (Penting untuk k-NN) [5]
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Analisis Klasifikasi untuk 1-NN, 3-NN, dan 5-NN [13]
+k_values = [15-17]
+results = []
+
+print("=== HASIL KLASIFIKASI DATA UJI ===")
+for k in k_values:
+    # Inisialisasi dan Latih Model
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, y_train)
+    
+    # Prediksi Data Uji
+    y_pred = knn.predict(X_test)
+    
+    # Hitung Akurasi
+    accuracy = accuracy_score(y_test, y_pred)
+    
+    # 3. Perhitungan Error Rate [13]
+    # Rumus: (Jumlah Salah / Total Data) * 100%
+    total_data_uji = len(y_test)
+    jumlah_salah = (y_test != y_pred).sum()
+    error_rate = (jumlah_salah / total_data_uji) * 100
+    
+    results.append({
+        'k': k,
+        'Akurasi': f"{accuracy*100:.2f}%",
+        'Error Rate': f"{error_rate:.2f}%",
+        'Salah Klasifikasi': jumlah_salah
+    })
+    
+    print(f"\nAlgoritma {k}-NN:")
+    print(f"- Akurasi: {accuracy*100:.2f}%")
+    print(f"- Error Rate: {error_rate:.2f}%")
+    print(f"- Jumlah Data Salah: {jumlah_salah} dari {total_data_uji} data uji")
+
+# Menampilkan Ringkasan dalam Tabel
+print("\n=== RINGKASAN PERBANDINGAN ===")
+df_results = pd.DataFrame(results)
+print(df_results.to_string(index=False))
